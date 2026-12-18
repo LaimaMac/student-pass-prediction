@@ -1,0 +1,4 @@
+Model,Accuracy,Bal. acc.,F1 (fail),Recall (fail),Prec. (fail)
+Majority class,0.846,0.5,0.0,0.0,0.0
+Decision tree,0.638,0.582,0.299,0.5,0.213
+Random forest,0.731,0.595,0.314,0.4,0.258

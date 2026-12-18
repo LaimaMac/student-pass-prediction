@@ -1,0 +1,191 @@
+{
+ "n_rows": 649,
+ "n_cols": 33,
+ "n_missing": 0,
+ "n_duplicates": 0,
+ "pass_rate": 0.8459167950693375,
+ "n_fail": 100,
+ "n_cat": 17,
+ "n_num": 13,
+ "n_features_after": 39,
+ "n_train": 519,
+ "n_test": 130,
+ "test_fail": 20,
+ "tree_params": {
+  "max_depth": 5,
+  "min_samples_leaf": 20
+ },
+ "tree_cv": 0.7827194357366772,
+ "rf_params": {
+  "max_depth": 5,
+  "max_features": 0.3,
+  "min_samples_leaf": 10
+ },
+ "rf_cv": 0.7907262277951933,
+ "table": [
+  {
+   "Model": "Majority class",
+   "Accuracy": 0.846,
+   "Bal. acc.": 0.5,
+   "F1 (fail)": 0.0,
+   "Recall (fail)": 0.0,
+   "Prec. (fail)": 0.0
+  },
+  {
+   "Model": "Decision tree",
+   "Accuracy": 0.638,
+   "Bal. acc.": 0.582,
+   "F1 (fail)": 0.299,
+   "Recall (fail)": 0.5,
+   "Prec. (fail)": 0.213
+  },
+  {
+   "Model": "Random forest",
+   "Accuracy": 0.731,
+   "Bal. acc.": 0.595,
+   "F1 (fail)": 0.314,
+   "Recall (fail)": 0.4,
+   "Prec. (fail)": 0.258
+  }
+ ],
+ "bootstrap_diff_ci": [
+  -0.0743620874451303,
+  0.08483764499389494
+ ],
+ "bootstrap_diff_mean": 0.014774580369154591,
+ "rep_tree": [
+  0.7289772727272725,
+  0.05584565414405009
+ ],
+ "rep_rf": [
+  0.7282954545454544,
+  0.0692584504197535
+ ],
+ "tree_depth_used": 5,
+ "tree_leaves": 13,
+ "rf_top10": {
+  "failures": 0.229,
+  "school_MS": 0.199,
+  "higher_yes": 0.095,
+  "Fedu": 0.05,
+  "absences": 0.043,
+  "Walc": 0.041,
+  "Medu": 0.041,
+  "goout": 0.032,
+  "freetime": 0.026,
+  "guardian_mother": 0.022
+ },
+ "tree_top5": {
+  "failures": 0.404,
+  "school_MS": 0.235,
+  "guardian_mother": 0.112,
+  "absences": 0.086,
+  "goout": 0.056
+ },
+ "shallow_tree_rules": null,
+ "subgroups": {
+  "sex=0|Decision tree": {
+   "n": 75,
+   "n_fail": 9,
+   "recall_fail": 0.5555555555555556,
+   "flag_rate": 0.37333333333333335,
+   "true_fail_rate": 0.12
+  },
+  "sex=1|Decision tree": {
+   "n": 55,
+   "n_fail": 11,
+   "recall_fail": 0.45454545454545453,
+   "flag_rate": 0.34545454545454546,
+   "true_fail_rate": 0.2
+  },
+  "sex=0|Random forest": {
+   "n": 75,
+   "n_fail": 9,
+   "recall_fail": 0.3333333333333333,
+   "flag_rate": 0.21333333333333335,
+   "true_fail_rate": 0.12
+  },
+  "sex=1|Random forest": {
+   "n": 55,
+   "n_fail": 11,
+   "recall_fail": 0.45454545454545453,
+   "flag_rate": 0.2727272727272727,
+   "true_fail_rate": 0.2
+  },
+  "address=0|Decision tree": {
+   "n": 47,
+   "n_fail": 10,
+   "recall_fail": 0.7,
+   "flag_rate": 0.5531914893617021,
+   "true_fail_rate": 0.2127659574468085
+  },
+  "address=1|Decision tree": {
+   "n": 83,
+   "n_fail": 10,
+   "recall_fail": 0.3,
+   "flag_rate": 0.25301204819277107,
+   "true_fail_rate": 0.12048192771084337
+  },
+  "address=0|Random forest": {
+   "n": 47,
+   "n_fail": 10,
+   "recall_fail": 0.6,
+   "flag_rate": 0.40425531914893614,
+   "true_fail_rate": 0.2127659574468085
+  },
+  "address=1|Random forest": {
+   "n": 83,
+   "n_fail": 10,
+   "recall_fail": 0.2,
+   "flag_rate": 0.14457831325301204,
+   "true_fail_rate": 0.12048192771084337
+  },
+  "school=0|Decision tree": {
+   "n": 72,
+   "n_fail": 7,
+   "recall_fail": 0.2857142857142857,
+   "flag_rate": 0.1527777777777778,
+   "true_fail_rate": 0.09722222222222222
+  },
+  "school=1|Decision tree": {
+   "n": 58,
+   "n_fail": 13,
+   "recall_fail": 0.6153846153846154,
+   "flag_rate": 0.6206896551724138,
+   "true_fail_rate": 0.22413793103448276
+  },
+  "school=0|Random forest": {
+   "n": 72,
+   "n_fail": 7,
+   "recall_fail": 0.2857142857142857,
+   "flag_rate": 0.09722222222222222,
+   "true_fail_rate": 0.09722222222222222
+  },
+  "school=1|Random forest": {
+   "n": 58,
+   "n_fail": 13,
+   "recall_fail": 0.46153846153846156,
+   "flag_rate": 0.41379310344827586,
+   "true_fail_rate": 0.22413793103448276
+  }
+ },
+ "fail_rate_sex": {
+  "F": 0.131,
+  "M": 0.188
+ },
+ "fail_rate_school": {
+  "GP": 0.076,
+  "MS": 0.301
+ },
+ "fail_rate_address": {
+  "R": 0.223,
+  "U": 0.124
+ },
+ "fail_rate_failures": {
+  "0": 0.093,
+  "1": 0.457,
+  "2": 0.5,
+  "3": 0.643
+ },
+ "corr_pass_failures": -0.3802371663305382
+}

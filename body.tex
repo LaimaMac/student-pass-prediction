@@ -1,0 +1,85 @@
+\section{Introduction}
+Early identification of students at risk of failing a course is a common motivation for educational data mining. Using the \emph{Student Performance} dataset~\cite{cortez2008}, we ask:
+\textbf{can we predict whether a student passes the final Portuguese-language exam from background and behavioural features alone, \emph{without} using the earlier period grades?}
+This question matters because the dataset also contains the first- and second-period grades (G1, G2), which are almost a copy of the final grade G3 and make the task trivial. Without them, a model could only be useful as an \emph{early} warning system. We compare an interpretable decision tree with a random forest, evaluate them on held-out data, and discuss what the models learn and who they might affect. Code is available at \url{https://github.com/YOUR-USERNAME/student-pass-prediction}.
+
+\section{Data}
+We use the Portuguese-language file (\texttt{student-por.csv}), collected from two secondary schools in Portugal (Gabriel Pereira, GP, and Mousinho da Silveira, MS) through school reports and questionnaires~\cite{cortez2008}. It contains $n=649$ students and 33 columns, with no missing values and no duplicate rows. The 30 predictors are of three types:
+\begin{itemize}
+\item \emph{Binary} (13): e.g.\ school, sex, urban/rural address, extra paid classes, internet access, wish to pursue higher education.
+\item \emph{Nominal} (4): mother's and father's job, reason for choosing the school, guardian.
+\item \emph{Ordinal/numeric} (13): age, parents' education (0--4), weekly study time (1--4 bins), travel time, number of past class failures (0--3), family relationship quality, free time, going out, workday/weekend alcohol use, health (all 1--5 scales), and number of school absences (0--32).
+\end{itemize}
+The grades G1, G2, G3 are integers from 0 to 20. We define the target as \textbf{pass} $=$ (G3 $\ge 10$), the official pass mark. The classes are imbalanced: 549 students (84.6\%) pass and only 100 (15.4\%) fail. Figure~\ref{fig:eda} shows that past failures, study time and absences are all visibly related to the outcome: students with no past failures fail only 9.3\% of the time versus 45.7\% with one and 64.3\% with three.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_eda.pdf}
+\caption{Exploratory view of the 649 students. Left: pass rate by number of previous class failures (counts above bars). Middle: pass rate by weekly study time. Right: absences for passing and failing students (normalised histograms).}
+\label{fig:eda}
+\end{figure*}
+
+\subsection{Pre-processing}
+(1) We \textbf{dropped G1 and G2}, because they leak the target (G3 is largely a continuation of them) and would answer a different, much less useful question. (2) Binary and nominal variables were \textbf{one-hot encoded} (dropping one level per variable to avoid redundancy), giving 39 numeric features. (3) Ordinal variables were kept as integers, since trees and forests are invariant to monotone scaling, so no standardisation was needed. (4) There were no missing values or duplicates to handle. Note that the full dataset also contains a separate mathematics file in which many of the same students appear; we did \emph{not} merge the files, to avoid duplicate individuals across train and test sets.
+
+\section{Methods}
+\paragraph{Train/test split.} The dataset has no official split. We created one \textbf{stratified 80/20 split} (519 train / 130 test; random seed 42), stratified on the pass/fail label so that the test set keeps the 15\% failure rate (20 failing students in the test set). The test set was used \emph{once}, after all choices were made. All hyperparameters were tuned by stratified 5-fold cross-validation (CV) on the training set only.
+
+\paragraph{Models.} Our primary model is a \textbf{decision tree} (CART, Gini impurity), chosen because it is interpretable, which matters in an educational and ethical context, and because it lets us demonstrate over-fitting through the depth--accuracy curve. We tuned \texttt{max\_depth} $\in\{1..12\}$ and \texttt{min\_samples\_leaf} $\in\{1,5,10,20\}$. As the second model we ran a \textbf{random forest} (300 trees) and tuned depth, leaf size and \texttt{max\_features}. Both used class weighting (\texttt{balanced}) so the minority class (fail) is not ignored. We added a \textbf{majority-class baseline} as reference.
+
+\paragraph{Metrics.} Accuracy is misleading here: always predicting ``pass'' is 84.6\% accurate. We therefore use \textbf{balanced accuracy} (mean of recall on both classes; also our CV objective) and the \textbf{F1-score for the ``fail'' class}, together with recall and precision for ``fail''. The failing students are the ones an early-warning system must find, so recall on this class is the most relevant, while precision tells us how many flagged students are false alarms.
+
+\section{Results}
+Cross-validation selected a tree of depth 5 with at least 20 samples per leaf (13 leaves; CV balanced accuracy 0.783) and a forest with depth 5, 30\% of features per split and leaf size 10 (CV 0.791). Figure~\ref{fig:eval} (left) shows the classic over-fitting pattern for the tree: training balanced accuracy keeps rising with depth, while CV accuracy peaks at moderate depth and then falls.
+
+Table~\ref{tab:res} gives the test-set results. Both models clearly beat the baseline on balanced accuracy and F1 for ``fail'' (the baseline never identifies a single failing student), but the absolute performance is \textbf{modest}: balanced accuracy of 0.58 (tree) and 0.60 (forest), and F1 for ``fail'' of about 0.3. The tree catches half of the failing students (10 out of 20) but only 21\% of its ``fail'' predictions are correct; the forest catches 8 out of 20 with 26\% precision. The forest's higher accuracy (0.73 vs.\ 0.64) is due to flagging fewer students, not to a better ranking of students.
+
+\begin{table}[t]
+\caption{Test-set results ($n=130$, 20 failing students). Fail is the positive class for recall, precision and F1.}
+\label{tab:res}
+\begin{tabular}{lccccc}
+\toprule
+Model & Acc. & Bal.\,acc. & F1 & Rec. & Prec.\\
+\midrule
+Majority class & 0.846 & 0.500 & 0.000 & 0.000 & 0.000\\
+Decision tree & 0.638 & 0.582 & 0.299 & 0.500 & 0.213\\
+Random forest & 0.731 & 0.595 & 0.314 & 0.400 & 0.258\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How reliable is this number?} The test set contains only 20 failing students, so a single additional correct prediction changes recall by 5 percentage points. The test result (0.58--0.60) is also well below the CV estimate (0.78--0.79). Two effects explain this. First, CV scores of the \emph{selected} hyperparameters are optimistically biased because we picked the best of many configurations. Second, our single split may simply be a hard one: repeating the stratified split 20 times with the tuned hyperparameters gives a balanced accuracy of $0.729\pm0.056$ (tree) and $0.728\pm0.069$ (forest), so our main split lies about two standard deviations below that mean. This repeated-split estimate is itself slightly optimistic, because the hyperparameters were tuned on data that overlaps with those test folds. Our best estimate of real performance is therefore around 0.65--0.73 balanced accuracy. A paired bootstrap of the test set gives a difference (forest minus tree) of $+0.015$ with a 95\% interval of $[-0.074, +0.085]$; the repeated splits give the same mean for both models. \textbf{We cannot conclude that the forest is better than the tree.}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_eval.pdf}
+\caption{Left: balanced accuracy of the decision tree against maximum depth (training score vs.\ 5-fold CV mean $\pm$ s.d.), showing over-fitting for deeper trees. Middle and right: test-set confusion matrices.}
+\label{fig:eval}
+\end{figure*}
+
+\paragraph{What do the models use?} Both models rely on the same few features (Figure~\ref{fig:tree}). In the tree, the top features by importance are past failures (0.40), the school (MS, 0.24), whether the guardian is the mother (0.11) and absences (0.09); in the forest they are past failures (0.23), school (0.20), wish for higher education (0.10), father's education and absences (both about 0.05). The agreement is reassuring, but importance is not causation: ``past failures'' is a measure of earlier academic trouble, and ``school MS'' mostly reflects differences in intake and context between two schools (30.1\% of MS students fail vs.\ 7.6\% at GP).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_tree_importance.pdf}
+\caption{Left: a decision tree truncated at depth 3 for illustration (the tuned tree has depth 5; ``value'' counts are class-weighted). Right: ten most important features of the random forest (mean decrease in impurity).}
+\label{fig:tree}
+\end{figure*}
+
+\section{Second model: discussion}
+We ran the random forest as our second model, and based on the results, a simple tree is about as good for this dataset. This fits what we would expect from the theory: forests reduce variance and help most when a single tree is unstable and there is much signal in many weak features. Here, a small set of strong features dominates, and the small sample (519 training students, 80 failing) limits what extra model capacity can learn. With more time we would additionally try \textbf{logistic regression} (or a linear SVM), which would be a natural fit for mostly ordinal/binary features, gives calibrated probabilities that allow choosing a threshold for ``at-risk'', and would test whether non-linear interactions matter. We would expect similar balanced accuracy (0.60--0.70) with the advantage of coefficients that are easier to audit.
+
+\section{Bias and societal impact}
+\textbf{Proxies for background.} The strongest features include the school, and, further down, parental education, guardian, and address (rural students fail 22.3\% vs.\ 12.4\% urban). On the test set, the tree flags 62\% of MS-school students as ``fail'' against 15\% at GP, and 55\% of rural vs.\ 25\% of urban students, while the true failure rates are 22\% vs.\ 10\% and 21\% vs.\ 12\%. The models therefore flag disadvantaged groups at a rate \emph{higher than their true failure rate}, which means more false alarms for these groups. Sex is a weaker factor (failure rate 18.8\% for boys vs.\ 13.1\% for girls); with 9 and 11 failing students per group in the test set, group-wise recall differences (0.56 vs.\ 0.45 for the tree) are statistically meaningless and we make no fairness claim from them.
+
+\textbf{Risks.} A label ``likely to fail'' can lower teachers' expectations and become self-fulfilling; with precision of about 0.2--0.26, around three out of four flagged students would not have failed. Using such a model to allocate resources \emph{away} from, or to deny opportunities to, flagged students would be harmful, and using school or home background as input could entrench existing inequality. If used at all, it should support (not replace) teacher judgment and trigger \emph{help}, not selection, with the model's input features being reviewed for appropriateness (e.g.\ excluding background proxies, at the price of less accuracy).
+
+\textbf{Limitations.} The data are from two Portuguese schools from about 2005--2006, are self-reported (alcohol use, family relations), and are small; they do not generalise to other countries or years. The models describe correlation, not causes, and we did not evaluate calibration or intervention effects.
+
+\section{Conclusion}
+Without earlier grades, simple background and behaviour features give only weak predictions of failing: both models are clearly better than the baseline but achieve a balanced accuracy of roughly 0.6--0.7, with three to four false alarms for every correctly flagged student. The tree and forest are statistically indistinguishable, and both depend on a few features, mostly past failures and school. Our headline test result was strongly affected by the small number of failing students, which is why we also report repeated splits.
+
+\begin{thebibliography}{9}
+\bibitem{cortez2008} P.~Cortez and A.~Silva. 2008. Using data mining to predict secondary school student performance. In \emph{Proc.\ 5th FUture BUsiness TEChnology Conference (FUBUTEC)}, 5--12. Dataset: UCI Machine Learning Repository, ``Student Performance''.
+\bibitem{sklearn} F.~Pedregosa et al. 2011. Scikit-learn: Machine learning in Python. \emph{JMLR} 12, 2825--2830.
+\end{thebibliography}

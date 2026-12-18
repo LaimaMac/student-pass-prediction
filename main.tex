@@ -1,0 +1,17 @@
+% ACM format: compile on Overleaf (acmart template, sigconf)
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\usepackage{booktabs}
+\begin{document}
+\title{Predicting Secondary-School Pass/Fail Without Earlier Grades: Decision Tree vs.\ Random Forest}
+\author{Your Name}
+\affiliation{\institution{Radboud University}\country{The Netherlands}}
+\email{your.name@student.ru.nl}
+\begin{abstract}
+We predict whether Portuguese secondary-school students pass their final language exam from background and behaviour features, deliberately excluding the earlier period grades that leak the answer. A tuned decision tree and a random forest beat a majority-class baseline but reach only about 0.6 balanced accuracy on a held-out split (about 0.73 over repeated splits), and are statistically indistinguishable. We discuss evaluation pitfalls caused by few failing students, and bias risks from school and address proxies.
+\end{abstract}
+\maketitle
+\input{body}
+\end{document}
